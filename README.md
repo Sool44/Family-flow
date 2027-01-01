@@ -1,19 +1,43 @@
-# FamilyFlow V1 — application familiale locale
+# FamilyFlow — application familiale offline-first
 
-FamilyFlow est un prototype Next.js destiné à devenir une application Android **offline-first**. La version Android embarque les fichiers HTML, CSS et JavaScript dans l'APK : elle ne charge pas un site distant et ne nécessite ni Vercel, ni nom de domaine, ni variable `FAMILYFLOW_APP_URL`.
+FamilyFlow est une application familiale Android construite avec Next.js et Capacitor. L'APK embarque l'interface : l'organisation familiale de base fonctionne sans site distant ni hébergement web.
 
-## Fonctionnement prévu
+## Fonctionnalités présentes
 
-- **Priorité hors ligne :** l'application doit rester utilisable sans connexion.
-- **Données locales :** les données personnelles sont destinées à être stockées sur l'appareil.
-- **Synchronisation facultative :** elle sera ajoutée séparément, sur activation explicite, avec une solution choisie et maîtrisée par la famille.
-- **Pas de transfert automatique vers Supabase :** les anciens clients Supabase et le schéma SQL sont conservés dans le dépôt pour une éventuelle synchronisation future, mais ne sont pas appelés par l'écran local actuel.
+- Tableau de bord familial.
+- Agenda local et tâches partagées sur l'appareil.
+- Modules repas, courses, maison et routines.
+- Budget, inventaire avec seuils d'alerte, membres du foyer.
+- Export et restauration d'une sauvegarde JSON.
+- Assistant IA Gemini en ligne, facultatif.
+- Générateur de menus halal sur 7 jours avec budget, nombre de personnes, allergies et préférences.
 
-> État actuel : le dépôt reste un prototype d'interface. Le build Android autonome et la première fondation de stockage local sont les étapes de cette branche ; tous les modules affichés (planning, repas, maison, courses, routines) ne sont pas encore des fonctions CRUD complètes.
+## Hors ligne et synchronisation
+
+- L'application et les données locales restent utilisables sans connexion.
+- Les données sont stockées dans le navigateur embarqué sur l'appareil.
+- La synchronisation entre appareils n'est pas activée et ne transfère rien automatiquement.
+- L'assistant Gemini nécessite Internet ; sans connexion, les autres modules locaux restent accessibles.
+
+## Activer l'assistant Gemini
+
+1. Créer une clé API dans [Google AI Studio](https://aistudio.google.com/apikey).
+2. Ouvrir FamilyFlow et coller la clé dans le champ **Clé API Gemini**.
+3. Utiliser la conversation ou le bouton **Générer mon menu halal**.
+
+Le modèle configuré est `gemini-3.8-flash`. L'offre gratuite de l'API est soumise à des quotas, variables selon le projet et susceptibles d'évoluer. Une limite atteinte (HTTP 429) impose d'attendre le renouvellement du quota ou de consulter les limites dans AI Studio ; FamilyFlow n'active pas de facturation.
+
+**Sécurité de la clé :** elle est saisie par l'utilisateur, gardée en mémoire pendant l'utilisation et n'est ni enregistrée dans le stockage local ni intégrée au dépôt ou à l'APK. Une clé utilisée depuis une application cliente peut néanmoins être observée sur l'appareil ou dans les outils de développement. Utiliser une clé dédiée, la restreindre à l'API Gemini et ne pas la partager. Pour une application distribuée à plusieurs foyers, remplacer cet appel direct par un backend sécurisé qui conserve la clé côté serveur.
+
+**Données envoyées à Gemini :** seuls les messages et demandes explicitement envoyés à l'assistant sont transmis à Google. Les dépenses, membres, stocks, événements et autres données locales ne sont pas joints automatiquement. Ne pas saisir d'informations sensibles dans les prompts.
+
+## Règles des menus halal
+
+L'assistant est guidé pour exclure le porc et ses dérivés ainsi que l'alcool et les ingrédients alcoolisés. Toute viande ou volaille doit être explicitement certifiée halal ; les ingrédients ambigus (gélatine, bouillons, sauces, additifs, fromages) doivent être vérifiés. Les réponses d'une IA ne remplacent pas la lecture des étiquettes ni la vérification des certifications.
 
 ## Développement
 
-Prérequis : Node.js 22+, Java 21 et Android SDK pour compiler Android.
+Prérequis : Node.js 22+, Java 21 et Android SDK.
 
 ```bash
 npm install
@@ -31,20 +55,12 @@ cd android
 ./gradlew assembleDebug
 ```
 
-L'APK de test est générée dans `android/app/build/outputs/apk/debug/app-debug.apk`.
+L'APK debug est générée dans `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Génération automatique sur GitHub
 
-1. Ouvrir **Actions → Build Android APK**.
-2. Cliquer sur **Run workflow**.
-3. Télécharger l'artefact `familyflow-android-offline` lorsque le job est terminé.
+Ouvrir **Actions → Build Android APK**, lancer **Run workflow**, puis télécharger l'artefact `familyflow-android-offline` lorsque le job est terminé. L'artefact debug sert aux tests ; une clé de signature dédiée est nécessaire pour une distribution de production ou Google Play.
 
-Aucune variable GitHub, URL publique ou hébergement web n'est nécessaire. L'artefact est une APK **debug** destinée aux tests ; une clé de signature dédiée sera nécessaire pour une distribution de production ou Google Play.
+## Historique Supabase
 
-## Données et confidentialité
-
-Les données locales d'une application Android restent sur l'appareil et dans le stockage privé de l'application. Désinstaller l'application peut supprimer ces données : une fonction d'export/sauvegarde devra être ajoutée avant un usage familial réel. La synchronisation entre téléphones n'est pas incluse dans cette première étape.
-
-## Supabase historique
-
-Le fichier `supabase/schema.sql` est conservé à titre d'historique pour une éventuelle synchronisation auto-hébergée. Aucune connexion Supabase n'est requise pour compiler ou utiliser l'APK locale.
+Les anciens fichiers Supabase sont conservés pour une éventuelle synchronisation future. Ils ne sont pas nécessaires pour compiler ou utiliser la version locale.
