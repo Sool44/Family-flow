@@ -4,14 +4,15 @@ import {
 } from "lucide-react";
 import LocalTaskBoard from "@/components/local-task-board";
 import LocalFamilyCalendar from "@/components/local-family-calendar";
+import LocalFamilyModules from "@/components/local-family-modules";
 
 const modules = [
-  { icon: CalendarDays, title: "Planning familial", sub: "École, rendez-vous et activités", tag: "À organiser" },
-  { icon: Utensils, title: "Repas & menus", sub: "Menus halal et batch cooking", tag: "Cette semaine" },
-  { icon: House, title: "Maison", sub: "Entretien et tâches partagées", tag: "À répartir" },
-  { icon: ShoppingBasket, title: "Courses & stocks", sub: "Liste commune et budget", tag: "Budget : 100 €" },
-  { icon: Baby, title: "Routines des enfants", sub: "Matin, soir et affaires", tag: "À préparer" },
-  { icon: Heart, title: "Équilibre familial", sub: "Repos, couple et moments ensemble", tag: "À préserver" }
+  { icon: CalendarDays, title: "Planning familial", sub: "École, rendez-vous et activités", tag: "Agenda", href: "#agenda" },
+  { icon: Utensils, title: "Repas & menus", sub: "Menus halal et batch cooking", tag: "Menus", href: "#repas" },
+  { icon: House, title: "Maison", sub: "Entretien et tâches partagées", tag: "Maison", href: "#maison" },
+  { icon: ShoppingBasket, title: "Courses & stocks", sub: "Liste commune et budget", tag: "Courses", href: "#courses" },
+  { icon: Baby, title: "Routines des enfants", sub: "Matin, soir et affaires", tag: "Routines", href: "#enfants" },
+  { icon: Heart, title: "Équilibre familial", sub: "Repos, couple et moments ensemble", tag: "Famille", href: "#moments" }
 ];
 
 export default function Home() {
@@ -60,16 +61,16 @@ export default function Home() {
       <section className="module-grid">
         {modules.map((m) => {
           const Icon = m.icon;
-          return <article className="module-card" key={m.title}>
+          return <a className="module-card" href={m.href} key={m.title}>
             <div className="module-icon"><Icon size={21}/></div>
             <div className="module-text"><h3>{m.title}</h3><p>{m.sub}</p></div>
             <span className="module-tag">{m.tag}</span>
             <ChevronRight className="module-chevron" size={17}/>
-          </article>;
+          </a>;
         })}
       </section>
 
-      <div className="section-heading">
+      <div className="section-heading" id="agenda">
         <div><p className="eyebrow">AGENDA · HORS LIGNE</p><h2>Les rendez-vous de la famille</h2></div>
       </div>
       <LocalFamilyCalendar/>
@@ -79,10 +80,15 @@ export default function Home() {
       </div>
       <LocalTaskBoard/>
 
+      <div className="section-heading">
+        <div><p className="eyebrow">TOUS VOS ESPACES · HORS LIGNE</p><h2>Le quotidien, au même endroit</h2></div>
+      </div>
+      <LocalFamilyModules/>
+
       <section className="bottom-grid">
         <article className="panel">
           <div className="panel-title"><h2>À garder en tête</h2><Clock3 size={18}/></div>
-          <div className="empty-state"><div className="empty-icon"><CheckCircle2 size={22}/></div><div><strong>Votre espace est prêt à être configuré.</strong><p>L’agenda familial et les petites tâches sont déjà disponibles hors ligne. Les autres espaces seront ajoutés progressivement.</p></div></div>
+          <div className="empty-state"><div className="empty-icon"><CheckCircle2 size={22}/></div><div><strong>Votre espace est prêt à être configuré.</strong><p>L’agenda, les tâches, les menus, les courses, la maison et les routines sont disponibles hors ligne sur cet appareil.</p></div></div>
         </article>
         <article className="panel balance-panel">
           <div className="panel-title"><h2>Votre équilibre</h2><Heart size={18}/></div>
