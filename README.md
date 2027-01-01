@@ -45,3 +45,14 @@ Une fois déployée en HTTPS, ouvrir le site sur le téléphone et choisir « Aj
 
 ## Domaine existant
 Le domaine sera relié chez le fournisseur d'hébergement après déploiement. Ne partagez jamais les identifiants du registrar ou les secrets d'accès dans le dépôt.
+
+## Build Android (APK)
+
+Le dépôt contient un workflow GitHub Actions qui génère une APK Android de débogage avec Capacitor.
+
+1. Déployer d'abord le site Next.js sur un hébergeur compatible et vérifier qu'il fonctionne en HTTPS.
+2. Dans **Settings → Secrets and variables → Actions → Variables**, créer la variable de dépôt `FAMILYFLOW_APP_URL` avec l'URL HTTPS publique du site (par exemple `https://familyflow.example.com`).
+3. Ouvrir l'onglet **Actions**, sélectionner **Build Android APK**, puis lancer **Run workflow**. Le workflow se lance aussi automatiquement lors d'un push sur `main` ou une branche `feat/**`.
+4. Une fois le job terminé, récupérer `familyflow-android-debug` dans les artefacts du run et télécharger `app-debug.apk`.
+
+Cette APK est une version **debug** destinée aux essais, pas une version signée pour Google Play. Elle affiche le site hébergé : le déploiement HTTPS doit donc rester disponible. Les fonctions serveur Next.js et Supabase continuent de s'exécuter côté hébergeur.
