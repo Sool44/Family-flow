@@ -6,6 +6,7 @@ import LocalTaskBoard from "@/components/local-task-board";
 import LocalFamilyCalendar from "@/components/local-family-calendar";
 import LocalFamilyModules from "@/components/local-family-modules";
 import LocalFamilyPlus from "@/components/local-family-plus";
+import FamilyAssistant from "@/components/family-assistant";
 
 const modules = [
   { icon: CalendarDays, title: "Planning familial", sub: "École, rendez-vous et activités", tag: "Agenda", href: "#agenda" },
@@ -48,16 +49,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="assistant-card">
-        <div className="assistant-icon"><Sparkles size={22}/></div>
-        <div className="assistant-copy">
-          <p className="eyebrow">VOTRE ASSISTANT FAMILIAL</p>
-          <h2>Par quoi commence-t-on ?</h2>
-          <p>L'assistant intelligent sera ajouté dans une prochaine version. Vos données locales ne sont pas envoyées à un service externe.</p>
-          <button className="primary-button" disabled>Assistant IA · bientôt disponible <ChevronRight size={16}/></button>
-        </div>
-        <div className="sparkle-decoration">✧</div>
-      </section>
+      <FamilyAssistant/>
 
       <div className="section-heading">
         <div><p className="eyebrow">VOTRE QUOTIDIEN</p><h2>Les espaces de la famille</h2></div>
