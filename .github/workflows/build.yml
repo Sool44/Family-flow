@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Build debug APK
+    name: Build offline Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -34,40 +34,29 @@ jobs:
         with:
           packages: platform-tools platforms;android-35 build-tools;35.0.0
 
-      - name: Check deployment URL
-        env:
-          FAMILYFLOW_APP_URL: ${{ vars.FAMILYFLOW_APP_URL }}
-        run: |
-          if [ -z "$FAMILYFLOW_APP_URL" ]; then
-            echo "::error::Configure the GitHub Actions variable FAMILYFLOW_APP_URL with the HTTPS URL of the deployed FamilyFlow website."
-            exit 1
-          fi
-          case "$FAMILYFLOW_APP_URL" in
-            https://*) ;;
-            *) echo "::error::FAMILYFLOW_APP_URL must start with https://"; exit 1 ;;
-          esac
-
-      - name: Install project dependencies
+      - name: Install dependencies
         run: npm install
 
-      - name: Install Capacitor
-        run: npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
+      - name: Export static app for offline use
+        run: npm run build
+
+      - name: Verify static export
+        run: test -f out/index.html
 
       - name: Generate Android project
-        env:
-          FAMILYFLOW_APP_URL: ${{ vars.FAMILYFLOW_APP_URL }}
-        run: |
-          npx cap add android
-          npx cap sync android
+        run: npx cap add android
 
-      - name: Build APK
+      - name: Sync bundled web assets
+        run: npx cap sync android
+
+      - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: familyflow-android-debug
+          name: familyflow-android-offline
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
