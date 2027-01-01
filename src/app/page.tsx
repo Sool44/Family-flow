@@ -3,6 +3,7 @@ import {
   Sparkles, CheckCircle2, Clock3, ChevronRight, Leaf
 } from "lucide-react";
 import LocalTaskBoard from "@/components/local-task-board";
+import LocalFamilyCalendar from "@/components/local-family-calendar";
 
 const modules = [
   { icon: CalendarDays, title: "Planning familial", sub: "École, rendez-vous et activités", tag: "À organiser" },
@@ -54,7 +55,7 @@ export default function Home() {
 
       <div className="section-heading">
         <div><p className="eyebrow">VOTRE QUOTIDIEN</p><h2>Les espaces de la famille</h2></div>
-        <span className="small-note">Modules à développer</span>
+        <span className="small-note">Agenda et tâches disponibles</span>
       </div>
       <section className="module-grid">
         {modules.map((m) => {
@@ -69,14 +70,19 @@ export default function Home() {
       </section>
 
       <div className="section-heading">
-        <div><p className="eyebrow">PREMIÈRE FONCTION LOCALE</p><h2>Vos tâches, même sans Internet</h2></div>
+        <div><p className="eyebrow">AGENDA · HORS LIGNE</p><h2>Les rendez-vous de la famille</h2></div>
+      </div>
+      <LocalFamilyCalendar/>
+
+      <div className="section-heading">
+        <div><p className="eyebrow">ORGANISATION · HORS LIGNE</p><h2>Vos tâches, même sans Internet</h2></div>
       </div>
       <LocalTaskBoard/>
 
       <section className="bottom-grid">
         <article className="panel">
           <div className="panel-title"><h2>À garder en tête</h2><Clock3 size={18}/></div>
-          <div className="empty-state"><div className="empty-icon"><CheckCircle2 size={22}/></div><div><strong>Votre espace est prêt à être configuré.</strong><p>Le planning, les repas et les autres modules seront activés progressivement.</p></div></div>
+          <div className="empty-state"><div className="empty-icon"><CheckCircle2 size={22}/></div><div><strong>Votre espace est prêt à être configuré.</strong><p>L’agenda familial et les petites tâches sont déjà disponibles hors ligne. Les autres espaces seront ajoutés progressivement.</p></div></div>
         </article>
         <article className="panel balance-panel">
           <div className="panel-title"><h2>Votre équilibre</h2><Heart size={18}/></div>
