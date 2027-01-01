@@ -1,5 +1,5 @@
 import {
-  CalendarDays, Utensils, House, Heart, ShoppingBasket, Baby,
+  CalendarDays, Utensils, House, Heart, ShoppingBasket, Baby, Wallet, Package, Users, Download,
   Sparkles, CheckCircle2, Clock3, ChevronRight, Leaf
 } from "lucide-react";
 import LocalTaskBoard from "@/components/local-task-board";
@@ -13,7 +13,11 @@ const modules = [
   { icon: House, title: "Maison", sub: "Entretien et tâches partagées", tag: "Maison", href: "#maison" },
   { icon: ShoppingBasket, title: "Courses & stocks", sub: "Liste commune et budget", tag: "Courses", href: "#courses" },
   { icon: Baby, title: "Routines des enfants", sub: "Matin, soir et affaires", tag: "Routines", href: "#enfants" },
-  { icon: Heart, title: "Équilibre familial", sub: "Repos, couple et moments ensemble", tag: "Famille", href: "#moments" }
+  { icon: Heart, title: "Équilibre familial", sub: "Repos, couple et moments ensemble", tag: "Famille", href: "#moments" },
+  { icon: Wallet, title: "Budget familial", sub: "Suivi des dépenses du foyer", tag: "Budget", href: "#budget" },
+  { icon: Package, title: "Inventaire", sub: "Stocks et seuils de réapprovisionnement", tag: "Stocks", href: "#stocks" },
+  { icon: Users, title: "Membres", sub: "Profils des personnes du foyer", tag: "Famille", href: "#membres" },
+  { icon: Download, title: "Sauvegarde", sub: "Exporter et restaurer vos données", tag: "Données", href: "#sauvegarde" }
 ];
 
 export default function Home() {
