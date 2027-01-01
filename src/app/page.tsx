@@ -1,7 +1,8 @@
 import {
   CalendarDays, Utensils, House, Heart, ShoppingBasket, Baby,
-  Sparkles, CheckCircle2, Clock3, ChevronRight, Leaf, Menu
+  Sparkles, CheckCircle2, Clock3, ChevronRight, Leaf
 } from "lucide-react";
+import LocalTaskBoard from "@/components/local-task-board";
 
 const modules = [
   { icon: CalendarDays, title: "Planning familial", sub: "École, rendez-vous et activités", tag: "À organiser" },
@@ -21,16 +22,16 @@ export default function Home() {
           <span>familyflow</span>
         </a>
         <div className="top-actions">
-          <span className="private-pill"><span className="dot"/> Espace privé</span>
-          <button className="avatar" aria-label="Compte parent">P</button>
+          <span className="private-pill"><span className="dot"/> Stockage local</span>
+          <span className="avatar" aria-label="Compte parent">P</span>
         </div>
       </header>
 
       <section className="welcome">
         <div>
-          <p className="eyebrow">DIMANCHE · VOTRE ESPACE FAMILIAL</p>
+          <p className="eyebrow">VOTRE ESPACE FAMILIAL · HORS LIGNE</p>
           <h1>Un peu plus de douceur<br/><em>dans votre quotidien.</em></h1>
-          <p className="intro">Toute votre organisation familiale, au même endroit.</p>
+          <p className="intro">Votre organisation familiale, conservée sur cet appareil.</p>
         </div>
         <div className="welcome-art" aria-hidden="true">
           <div className="sun"/>
@@ -45,7 +46,7 @@ export default function Home() {
         <div className="assistant-copy">
           <p className="eyebrow">VOTRE ASSISTANT FAMILIAL</p>
           <h2>Par quoi commence-t-on ?</h2>
-          <p>Je peux préparer votre semaine, vos repas ou répartir les tâches. Vous validerez chaque proposition.</p>
+          <p>L'assistant intelligent sera ajouté dans une prochaine version. Vos données locales ne sont pas envoyées à un service externe.</p>
           <button className="primary-button" disabled>Assistant IA · bientôt disponible <ChevronRight size={16}/></button>
         </div>
         <div className="sparkle-decoration">✧</div>
@@ -53,7 +54,7 @@ export default function Home() {
 
       <div className="section-heading">
         <div><p className="eyebrow">VOTRE QUOTIDIEN</p><h2>Les espaces de la famille</h2></div>
-        <span className="small-note">Tout au même endroit</span>
+        <span className="small-note">Modules à développer</span>
       </div>
       <section className="module-grid">
         {modules.map((m) => {
@@ -67,18 +68,23 @@ export default function Home() {
         })}
       </section>
 
+      <div className="section-heading">
+        <div><p className="eyebrow">PREMIÈRE FONCTION LOCALE</p><h2>Vos tâches, même sans Internet</h2></div>
+      </div>
+      <LocalTaskBoard/>
+
       <section className="bottom-grid">
         <article className="panel">
           <div className="panel-title"><h2>À garder en tête</h2><Clock3 size={18}/></div>
-          <div className="empty-state"><div className="empty-icon"><CheckCircle2 size={22}/></div><div><strong>Votre espace est prêt à être configuré.</strong><p>Les événements et tâches apparaîtront ici une fois votre foyer connecté.</p></div></div>
+          <div className="empty-state"><div className="empty-icon"><CheckCircle2 size={22}/></div><div><strong>Votre espace est prêt à être configuré.</strong><p>Le planning, les repas et les autres modules seront activés progressivement.</p></div></div>
         </article>
         <article className="panel balance-panel">
           <div className="panel-title"><h2>Votre équilibre</h2><Heart size={18}/></div>
           <p className="balance-quote">« Le repos fait aussi partie du programme. »</p>
-          <div className="balance-chips"><span>1 h pour maman</span><span>1 h pour papa</span><span>Du temps à deux</span></div>
+          <div className="balance-chips"><span>Du temps pour soi</span><span>Du temps à deux</span></div>
         </article>
       </section>
-      <footer><span>familyflow</span><span>Votre famille, votre rythme. ♡</span></footer>
+      <footer><span>familyflow</span><span>Vos données restent sur votre appareil. ♡</span></footer>
     </main>
   );
 }
