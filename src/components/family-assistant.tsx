@@ -1,0 +1,114 @@
+"use client";
+
+import { useState } from "react";
+import { Bot, Send, KeyRound, Utensils, Sparkles, LoaderCircle, ExternalLink, Trash2 } from "lucide-react";
+
+type Message = { role: "user" | "assistant"; text: string };
+
+const MODEL = "gemini-3.8-flash";
+const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+const HALAL_RULES = `Tu es l'assistant familial de FamilyFlow. Réponds en français, avec bienveillance et de façon pratique.
+Pour toute proposition alimentaire, applique strictement ces règles halal :
+- Exclure le porc et tous ses dérivés (jambon, lardons, bacon, saindoux, etc.).
+- Exclure les boissons et ingrédients alcoolisés, y compris le vin de cuisson, la bière et les extraits contenant de l'alcool.
+- Toute viande, volaille ou charcuterie doit être explicitement certifiée halal. Ne présume jamais qu'une viande est halal.
+- En cas de doute sur la gélatine, les enzymes, les bouillons, les sauces ou additifs, signaler qu'il faut vérifier la composition et la certification.
+- Privilégier poissons, œufs, légumineuses, légumes et produits clairement compatibles.
+- Ne jamais présenter une recette incertaine comme garantie halal.
+Pour les menus, fournir des repas variés, ingrédients, étapes simples et une liste de courses regroupée. Respecte les allergies et préférences indiquées. `;
+
+function errorMessage(status: number, message: string) {
+  if (status === 400 || status === 401 || status === 403) return "Clé API invalide ou accès refusé. Vérifie la clé et l'accès au modèle dans Google AI Studio.";
+  if (status === 429) return "Quota gratuit atteint ou temporairement indisponible. Consulte les limites de ton projet Google AI Studio et réessaie plus tard.";
+  if (status >= 500) return "Le service Gemini est momentanément indisponible. Réessaie dans quelques instants.";
+  return message || "La demande n'a pas abouti. Réessaie.";
+}
+
+export default function FamilyAssistant() {
+  const [apiKey, setApiKey] = useState("");
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [prompt, setPrompt] = useState("");
+  const [people, setPeople] = useState("4");
+  const [budget, setBudget] = useState("Économique");
+  const [preferences, setPreferences] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [showKey, setShowKey] = useState(false);
+
+  async function ask(text: string) {
+    if (!apiKey.trim()) { setError("Ajoute d'abord ta clé API Gemini pour activer l'assistant."); return; }
+    if (!text.trim() || loading) return;
+    const nextMessages: Message[] = [...messages, { role: "user", text }];
+    setMessages(nextMessages);
+    setPrompt("");
+    setError("");
+    setLoading(true);
+    try {
+      const contents = nextMessages.slice(-12).map(message => ({
+        role: message.role === "assistant" ? "model" : "user",
+        parts: [{ text: message.text }]
+      }));
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey.trim() },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: HALAL_RULES }] },
+          contents,
+          generationConfig: { temperature: 0.7, maxOutputTokens: 4096 }
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(errorMessage(response.status, data?.error?.message));
+      const answer = data?.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text || "").join("").trim();
+      if (!answer) throw new Error("Gemini n'a pas renvoyé de réponse. Essaie une autre formulation.");
+      setMessages(current => [...current, { role: "assistant", text: answer }]);
+    } catch (e) {
+      setMessages(current => current.slice(0, -1));
+      setError(e instanceof Error ? e.message : "Erreur de connexion à Gemini.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function generateMenu() {
+    const text = `Prépare un menu familial halal sur 7 jours pour ${people} personnes. Budget : ${budget}. Préférences, allergies ou aliments à éviter : ${preferences.trim() || "aucune précision"}. Pour chaque jour, propose déjeuner et dîner, avec des repas variés et simples. Donne les quantités adaptées, les ingrédients, une préparation courte et une liste de courses hebdomadaire regroupée par rayons. Rappelle les points de vigilance pour les produits dont la certification ou la composition doit être vérifiée.`;
+    void ask(text);
+  }
+
+  return <section className="family-assistant panel" id="assistant-ia">
+    <div className="panel-title"><h2><Sparkles size={18}/> Assistant IA FamilyFlow</h2><span className="module-count">Gemini · gratuit selon quota</span></div>
+    <p className="assistant-description">Un assistant pour organiser la famille, préparer les repas halal, planifier les semaines et trouver des idées au quotidien.</p>
+
+    <div className="gemini-key-box">
+      <label className="calendar-label"><span><KeyRound size={14}/> Clé API Gemini</span>
+        <div className="gemini-key-row">
+          <input type={showKey ? "text" : "password"} value={apiKey} onChange={event => setApiKey(event.target.value)} placeholder="Colle ici ta clé API personnelle" autoComplete="off" />
+          <button type="button" className="secondary-button" onClick={() => setShowKey(value => !value)}>{showKey ? "Masquer" : "Afficher"}</button>
+        </div>
+      </label>
+      <p className="module-empty">Crée une clé gratuite sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio <ExternalLink size={11}/></a>. La clé reste uniquement en mémoire pendant l'utilisation et n'est pas enregistrée dans FamilyFlow.</p>
+    </div>
+
+    <div className="halal-menu-box">
+      <div className="halal-menu-heading"><Utensils size={18}/><div><strong>Créer un menu halal de 7 jours</strong><span>Sans porc ni alcool · viandes certifiées halal uniquement</span></div></div>
+      <div className="halal-menu-fields">
+        <label className="calendar-label">Nombre de personnes<input type="number" min="1" max="20" value={people} onChange={event => setPeople(event.target.value)} /></label>
+        <label className="calendar-label">Budget<select value={budget} onChange={event => setBudget(event.target.value)}><option>Économique</option><option>Modéré</option><option>Confortable</option></select></label>
+        <label className="calendar-label halal-wide">Allergies et préférences<input value={preferences} onChange={event => setPreferences(event.target.value)} placeholder="Ex. sans arachides, enfants difficiles, végétarien..." /></label>
+      </div>
+      <button className="calendar-submit" type="button" disabled={loading} onClick={generateMenu}><Utensils size={15}/> Générer mon menu halal</button>
+    </div>
+
+    <div className="assistant-chat" aria-live="polite">
+      {messages.length === 0 ? <div className="assistant-chat-empty"><Bot size={23}/><p>Bonjour ! Je peux t'aider à organiser la vie familiale. Commence par un menu halal ou pose-moi une question.</p></div> : messages.map((message, index) => <article className={`assistant-message ${message.role}`} key={index}><strong>{message.role === "user" ? "Vous" : "FamilyFlow IA"}</strong><p>{message.text}</p></article>)}
+      {loading && <div className="assistant-loading"><LoaderCircle size={16}/> Gemini prépare une réponse…</div>}
+    </div>
+    {error && <p className="assistant-error" role="alert">{error}</p>}
+    <form className="assistant-prompt-form" onSubmit={event => { event.preventDefault(); void ask(prompt); }}>
+      <input value={prompt} onChange={event => setPrompt(event.target.value)} placeholder="Ex. Organise nos tâches pour cette semaine…" aria-label="Votre question à l'assistant" />
+      <button type="submit" disabled={loading || !prompt.trim()} aria-label="Envoyer"><Send size={17}/></button>
+    </form>
+    {messages.length > 0 && <button className="assistant-clear" type="button" onClick={() => { setMessages([]); setError(""); }}><Trash2 size={13}/> Effacer la conversation</button>}
+    <p className="assistant-privacy-note">Confidentialité : seuls les textes que tu envoies sont transmis à Google pour générer une réponse. N'envoie pas de données sensibles. Cette version utilise la clé sur l'appareil pour un usage personnel ; pour une diffusion publique, un serveur sécurisé sera nécessaire.</p>
+  </section>;
+}
