@@ -70,3 +70,16 @@ button{font:inherit}.shell{max-width:1120px;margin:auto;padding:0 34px}.topbar{h
 .text-action{border:0;background:transparent;color:var(--sage-dark);font:inherit;font-size:11px;font-weight:600;padding:10px 0 0}
 @media(max-width:760px){.meal-form,.chore-form,.routine-form{grid-template-columns:repeat(2,minmax(0,1fr))}.meal-form .calendar-submit,.chore-form .calendar-submit,.routine-form .calendar-submit{grid-column:span 2;justify-self:start}.moment-form{grid-template-columns:1fr 1fr}.moment-form .calendar-submit{grid-column:span 2;justify-self:start}}
 @media(max-width:520px){.shopping-form{grid-template-columns:minmax(0,1fr) 85px}.shopping-form .calendar-submit{grid-column:span 2;justify-self:start}.module-list li{gap:7px;padding:8px}.module-list li>strong{min-width:50px}.module-list li>span{font-size:10px}}
+
+.family-plus .calendar-label{display:grid;gap:5px;font-size:10px;color:var(--muted);font-weight:600}
+.family-plus .calendar-label input,.family-plus .calendar-label select{width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;background:#fffefa;padding:10px;color:var(--ink);font:inherit;font-size:12px}
+.family-plus .module-list li>b{font-size:12px;white-space:nowrap}
+.family-plus .icon-action{display:grid;place-items:center;border:0;background:transparent;color:var(--muted);padding:6px;border-radius:6px}
+.family-plus .icon-action:hover{background:#f4e9e5;color:#a45e50}
+.family-plus .module-alert{display:flex;align-items:center;gap:7px;margin:12px 0 0;padding:9px 11px;border-radius:8px;background:#fbf0e5;color:#9a6337;font-size:11px}
+.family-plus .backup-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.family-plus .calendar-submit,.family-plus .secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.family-plus .secondary-button{border:1px solid var(--line);border-radius:8px;padding:10px 13px;background:#fffefa;color:var(--ink);font:inherit;font-size:11px;font-weight:600}
+.family-plus .secondary-button:hover{background:#f4f2ec}
+@media(max-width:760px){.family-plus .module-form{grid-template-columns:repeat(2,minmax(0,1fr))}.family-plus .module-form .calendar-submit{grid-column:span 2;justify-self:start}}
+@media(max-width:520px){.family-plus .module-list li{flex-wrap:wrap}.family-plus .module-list li>span{flex-basis:100%;order:3}.family-plus .backup-actions>*{width:100%}}
