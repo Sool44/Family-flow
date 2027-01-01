@@ -1,6 +1,6 @@
 import {
   CalendarDays, Utensils, House, Heart, ShoppingBasket, Baby, Wallet, Package, Users, Download,
-  Sparkles, CheckCircle2, Clock3, ChevronRight, Leaf
+  CheckCircle2, Clock3, ChevronRight, Leaf
 } from "lucide-react";
 import LocalTaskBoard from "@/components/local-task-board";
 import LocalFamilyCalendar from "@/components/local-family-calendar";
