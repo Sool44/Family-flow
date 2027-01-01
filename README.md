@@ -7,7 +7,7 @@ FamilyFlow est un prototype Next.js destiné à devenir une application Android 
 - **Priorité hors ligne :** l'application doit rester utilisable sans connexion.
 - **Données locales :** les données personnelles sont destinées à être stockées sur l'appareil.
 - **Synchronisation facultative :** elle sera ajoutée séparément, sur activation explicite, avec une solution choisie et maîtrisée par la famille.
-- **Pas de transfert automatique vers Supabase :** les clients Supabase ont été retirés des dépendances de l'application Android locale. Le schéma SQL historique est conservé comme référence, mais n'est pas utilisé par cette version.
+- **Pas de transfert automatique vers Supabase :** les anciens clients Supabase et le schéma SQL sont conservés dans le dépôt pour une éventuelle synchronisation future, mais ne sont pas appelés par l'écran local actuel.
 
 > État actuel : le dépôt reste un prototype d'interface. Le build Android autonome et la première fondation de stockage local sont les étapes de cette branche ; tous les modules affichés (planning, repas, maison, courses, routines) ne sont pas encore des fonctions CRUD complètes.
 
