@@ -25,3 +25,26 @@ button{font:inherit}.shell{max-width:1120px;margin:auto;padding:0 34px}.topbar{h
 .task-check{width:25px;height:25px;border:1px solid #dce5d9;border-radius:50%}
 .task-item.done .task-check{background:#e5ede2}
 .task-delete{color:#a58d80}
+
+
+.family-calendar{margin-top:0}
+.calendar-count{font-size:10px;color:var(--sage-dark);background:#edf1e9;padding:6px 9px;border-radius:20px}
+.calendar-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:16px}
+.calendar-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.calendar-field span{font-size:10px;font-weight:600;color:#718477}
+.calendar-field input,.calendar-field select{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fffefa;color:var(--ink);font:inherit;font-size:12px;outline-color:var(--sage)}
+.calendar-field-wide{grid-column:span 3}
+.calendar-submit{grid-column:span 3;justify-self:start;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:9px;padding:10px 14px;background:var(--sage-dark);color:white;font-size:12px;font-weight:600}
+.calendar-submit:disabled{opacity:.45}
+.calendar-empty{display:flex;align-items:center;gap:12px;padding:20px 4px 2px;color:#8a998b}
+.calendar-empty p{font-size:11px;color:var(--muted)}
+.calendar-list{list-style:none;padding:0;margin:17px 0 0;display:grid;gap:8px}
+.calendar-event{display:flex;align-items:center;gap:12px;padding:11px;border:1px solid var(--line);border-radius:11px;background:#fffefa}
+.calendar-date{width:43px;height:47px;flex-shrink:0;border-radius:10px;background:#edf1e9;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--sage-dark)}
+.calendar-date strong{font-size:17px;line-height:1}
+.calendar-date span{font-size:10px;text-transform:lowercase;margin-top:3px}
+.calendar-event-info{flex:1;min-width:0;display:grid;gap:5px}
+.calendar-event-info>strong{font-size:12px;overflow-wrap:anywhere}
+.calendar-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10px;color:var(--muted)}
+.calendar-category{background:#f2eee7;color:#7a806f;padding:3px 7px;border-radius:20px}
+@media(max-width:600px){.calendar-form{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-field-wide,.calendar-submit{grid-column:span 2}.calendar-event{gap:9px;padding:9px}.calendar-date{width:39px}}
