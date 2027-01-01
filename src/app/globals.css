@@ -48,3 +48,25 @@ button{font:inherit}.shell{max-width:1120px;margin:auto;padding:0 34px}.topbar{h
 .calendar-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10px;color:var(--muted)}
 .calendar-category{background:#f2eee7;color:#7a806f;padding:3px 7px;border-radius:20px}
 @media(max-width:600px){.calendar-form{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-field-wide,.calendar-submit{grid-column:span 2}.calendar-event{gap:9px;padding:9px}.calendar-date{width:39px}}
+
+
+.module-card{color:inherit;text-decoration:none}
+.module-card:focus-visible{outline:2px solid var(--sage-dark);outline-offset:3px}
+.family-modules{display:grid;gap:14px}
+.family-module{scroll-margin-top:18px}
+.family-module .panel-title h2{display:flex;align-items:center;gap:8px}
+.module-count{font-size:10px;color:var(--sage-dark);background:#edf1e9;padding:6px 9px;border-radius:20px}
+.module-form{display:grid;align-items:end;gap:10px;margin-top:14px}
+.meal-form{grid-template-columns:110px repeat(2,minmax(0,1fr)) auto}
+.shopping-form{grid-template-columns:minmax(0,1fr) 110px auto}
+.chore-form,.routine-form{grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+.moment-form{grid-template-columns:minmax(0,1fr) minmax(0,200px) auto}
+.module-list{list-style:none;padding:0;margin:15px 0 0;display:grid;gap:7px}
+.module-list li{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fffefa;font-size:11px}
+.module-list li>strong{font-size:12px;min-width:65px}
+.module-list li>span{flex:1;min-width:0;color:var(--muted);overflow-wrap:anywhere}
+.module-list li.module-done>strong{text-decoration:line-through;color:#9b9f96}
+.module-empty{font-size:11px;color:var(--muted);margin:14px 0 2px}
+.text-action{border:0;background:transparent;color:var(--sage-dark);font:inherit;font-size:11px;font-weight:600;padding:10px 0 0}
+@media(max-width:760px){.meal-form,.chore-form,.routine-form{grid-template-columns:repeat(2,minmax(0,1fr))}.meal-form .calendar-submit,.chore-form .calendar-submit,.routine-form .calendar-submit{grid-column:span 2;justify-self:start}.moment-form{grid-template-columns:1fr 1fr}.moment-form .calendar-submit{grid-column:span 2;justify-self:start}}
+@media(max-width:520px){.shopping-form{grid-template-columns:minmax(0,1fr) 85px}.shopping-form .calendar-submit{grid-column:span 2;justify-self:start}.module-list li{gap:7px;padding:8px}.module-list li>strong{min-width:50px}.module-list li>span{font-size:10px}}
