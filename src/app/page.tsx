@@ -5,6 +5,7 @@ import {
 import LocalTaskBoard from "@/components/local-task-board";
 import LocalFamilyCalendar from "@/components/local-family-calendar";
 import LocalFamilyModules from "@/components/local-family-modules";
+import LocalFamilyPlus from "@/components/local-family-plus";
 
 const modules = [
   { icon: CalendarDays, title: "Planning familial", sub: "École, rendez-vous et activités", tag: "Agenda", href: "#agenda" },
@@ -84,6 +85,8 @@ export default function Home() {
         <div><p className="eyebrow">TOUS VOS ESPACES · HORS LIGNE</p><h2>Le quotidien, au même endroit</h2></div>
       </div>
       <LocalFamilyModules/>
+      <div className="section-heading"><div><p className="eyebrow">GESTION AVANCÉE · HORS LIGNE</p><h2>Budget, inventaire et sauvegarde</h2></div></div>
+      <LocalFamilyPlus/>
 
       <section className="bottom-grid">
         <article className="panel">
