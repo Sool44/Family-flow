@@ -1,12 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { Bot, Send, KeyRound, Utensils, Sparkles, LoaderCircle, ExternalLink, Trash2 } from "lucide-react";
+import { Bot, Send, KeyRound, Utensils, Sparkles, LoaderCircle, ExternalLink, Trash2, Wallet, ShoppingBasket, CalendarDays } from "lucide-react";
 
 type Message = { role: "user" | "assistant"; text: string };
 
 const MODEL = "gemini-3.8-flash";
 const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+const AGENTS = [
+  { id: "family", label: "Assistant famille", icon: Bot, instruction: "Tu coordonnes la vie familiale et transformes les demandes en plan simple, priorisé et réalisable." },
+  { id: "halal", label: "Chef halal", icon: Utensils, instruction: "Tu es spécialiste des menus familiaux halal, économiques et adaptés aux enfants." },
+  { id: "budget", label: "Coach budget", icon: Wallet, instruction: "Tu aides à gérer le budget familial avec prudence, des calculs clairs et sans inventer de dépenses." },
+  { id: "courses", label: "Agent courses", icon: ShoppingBasket, instruction: "Tu organises les courses par rayon, évites les doublons et proposes des listes pratiques." },
+  { id: "planning", label: "Coach planning", icon: CalendarDays, instruction: "Tu répartis les tâches et rendez-vous de façon équilibrée et concrète." },
+];
+
 const HALAL_RULES = `Tu es l'assistant familial de FamilyFlow. Réponds en français, avec bienveillance et de façon pratique.
 Pour toute proposition alimentaire, applique strictement ces règles halal :
 - Exclure le porc et tous ses dérivés (jambon, lardons, bacon, saindoux, etc.).
@@ -26,6 +34,7 @@ function errorMessage(status: number, message: string) {
 
 export default function FamilyAssistant() {
   const [apiKey, setApiKey] = useState("");
+  const [agent, setAgent] = useState("family");
   const [messages, setMessages] = useState<Message[]>([]);
   const [prompt, setPrompt] = useState("");
   const [people, setPeople] = useState("4");
@@ -52,7 +61,7 @@ export default function FamilyAssistant() {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey.trim() },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: HALAL_RULES }] },
+          systemInstruction: { parts: [{ text: HALAL_RULES + "\n\nSpécialité active : " + (AGENTS.find(item => item.id === agent)?.instruction || AGENTS[0].instruction) }] },
           contents,
           generationConfig: { temperature: 0.7, maxOutputTokens: 4096 }
         })
@@ -99,8 +108,10 @@ export default function FamilyAssistant() {
       <button className="calendar-submit" type="button" disabled={loading} onClick={generateMenu}><Utensils size={15}/> Générer mon menu halal</button>
     </div>
 
+    <div className="agent-selector" aria-label="Choisir un agent spécialisé">{AGENTS.map(item => { const Icon=item.icon; return <button type="button" key={item.id} className={agent===item.id?"selected":""} onClick={()=>setAgent(item.id)}><Icon size={15}/>{item.label}</button>; })}</div>
+
     <div className="assistant-chat" aria-live="polite">
-      {messages.length === 0 ? <div className="assistant-chat-empty"><Bot size={23}/><p>Bonjour ! Je peux t'aider à organiser la vie familiale. Commence par un menu halal ou pose-moi une question.</p></div> : messages.map((message, index) => <article className={`assistant-message ${message.role}`} key={index}><strong>{message.role === "user" ? "Vous" : "FamilyFlow IA"}</strong><p>{message.text}</p></article>)}
+      {messages.length === 0 ? <div className="assistant-chat-empty"><Bot size={23}/><p>Bonjour ! Je peux t'aider à organiser la vie familiale. Commence par un menu halal ou pose-moi une question.</p></div> : messages.map((message, index) => <article className={`assistant-message ${message.role}`} key={index}><strong>{message.role === "user" ? "Vous" : (AGENTS.find(item => item.id === agent)?.label || "FamilyFlow")}</strong><p>{message.text}</p></article>)}
       {loading && <div className="assistant-loading"><LoaderCircle size={16}/> Gemini prépare une réponse…</div>}
     </div>
     {error && <p className="assistant-error" role="alert">{error}</p>}
