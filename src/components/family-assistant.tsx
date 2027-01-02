@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bot, Send, KeyRound, Utensils, Sparkles, LoaderCircle, ExternalLink, Trash2, Wallet, ShoppingBasket, CalendarDays } from "lucide-react";
 
 type Message = { role: "user" | "assistant"; text: string };
+type GeneratedMenu = { meals: { day: string; lunch: string; dinner: string }[]; shopping: { name: string; quantity: string }[] };
 
 const MODEL = "gemini-3.8-flash";
 const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
@@ -34,6 +35,11 @@ function errorMessage(status: number, message: string) {
 
 export default function FamilyAssistant() {
   const [apiKey, setApiKey] = useState("");
+  const [keyReady, setKeyReady] = useState(false);
+  const [menuDraft, setMenuDraft] = useState<GeneratedMenu | null>(null);
+  const [menuSaved, setMenuSaved] = useState(false);
+  useEffect(() => { try { setApiKey(window.localStorage.getItem("familyflow.gemini.apiKey") || ""); } catch {} setKeyReady(true); }, []);
+  useEffect(() => { if (!keyReady) return; try { if (apiKey.trim()) window.localStorage.setItem("familyflow.gemini.apiKey", apiKey.trim()); else window.localStorage.removeItem("familyflow.gemini.apiKey"); } catch {} }, [apiKey, keyReady]);
   const [agent, setAgent] = useState("family");
   const [messages, setMessages] = useState<Message[]>([]);
   const [prompt, setPrompt] = useState("");
@@ -44,7 +50,7 @@ export default function FamilyAssistant() {
   const [error, setError] = useState("");
   const [showKey, setShowKey] = useState(false);
 
-  async function ask(text: string) {
+  async function ask(text: string, isMenu = false) {
     if (!apiKey.trim()) { setError("Ajoute d'abord ta clé API Gemini pour activer l'assistant."); return; }
     if (!text.trim() || loading) return;
     const nextMessages: Message[] = [...messages, { role: "user", text }];
@@ -71,6 +77,14 @@ export default function FamilyAssistant() {
       const answer = data?.candidates?.[0]?.content?.parts?.map((part: { text?: string }) => part.text || "").join("").trim();
       if (!answer) throw new Error("Gemini n'a pas renvoyé de réponse. Essaie une autre formulation.");
       setMessages(current => [...current, { role: "assistant", text: answer }]);
+      if (isMenu) {
+        try {
+          const clean = answer.replace(/^\s*```(?:json)?\s*/i, "").replace(/\s*```\s*$/, "");
+          const parsed = JSON.parse(clean) as GeneratedMenu;
+          if (!Array.isArray(parsed.meals) || !Array.isArray(parsed.shopping)) throw new Error("Format invalide");
+          setMenuDraft(parsed); setMenuSaved(false);
+        } catch { setError("Le menu a été généré, mais son format n’a pas permis l’ajout automatique. Réessaie."); }
+      }
     } catch (e) {
       setMessages(current => current.slice(0, -1));
       setError(e instanceof Error ? e.message : "Erreur de connexion à Gemini.");
@@ -80,8 +94,8 @@ export default function FamilyAssistant() {
   }
 
   function generateMenu() {
-    const text = `Prépare un menu familial halal sur 7 jours pour ${people} personnes. Budget : ${budget}. Préférences, allergies ou aliments à éviter : ${preferences.trim() || "aucune précision"}. Pour chaque jour, propose déjeuner et dîner, avec des repas variés et simples. Donne les quantités adaptées, les ingrédients, une préparation courte et une liste de courses hebdomadaire regroupée par rayons. Rappelle les points de vigilance pour les produits dont la certification ou la composition doit être vérifiée.`;
-    void ask(text);
+    const text = `Prépare un menu familial halal sur 7 jours pour ${people} personnes. Budget : ${budget}. Préférences, allergies ou aliments à éviter : ${preferences.trim() || "aucune précision"}. Réponds UNIQUEMENT avec un objet JSON valide, sans markdown ni texte avant/après, sous cette forme exacte : {"meals":[{"day":"Lundi","lunch":"Plat et ingrédients principaux","dinner":"Plat et ingrédients principaux"}],"shopping":[{"name":"Ingrédient","quantity":"quantité"}]}. Fournis exactement 7 jours, déjeuner et dîner, et une liste de courses sans doublons. Viandes certifiées halal uniquement, aucun porc ni alcool.`;
+    setMenuDraft(null); setMenuSaved(false); void ask(text, true);
   }
 
   return <section className="family-assistant panel" id="assistant-ia">
@@ -95,7 +109,8 @@ export default function FamilyAssistant() {
           <button type="button" className="secondary-button" onClick={() => setShowKey(value => !value)}>{showKey ? "Masquer" : "Afficher"}</button>
         </div>
       </label>
-      <p className="module-empty">Crée une clé gratuite sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio <ExternalLink size={11}/></a>. La clé reste uniquement en mémoire pendant l'utilisation et n'est pas enregistrée dans FamilyFlow.</p>
+      <p className="module-empty">Crée une clé gratuite sur <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">Google AI Studio <ExternalLink size={11}/></a>. {apiKey ? "Clé enregistrée sur cet appareil : elle sera disponible à la prochaine ouverture." : "Entre ta clé une seule fois : elle sera mémorisée sur cet appareil."}</p>
+      {apiKey && <button className="assistant-clear" type="button" onClick={() => { setApiKey(""); setError(""); }}>Effacer la clé de cet appareil</button>}
     </div>
 
     <div className="halal-menu-box">
@@ -107,6 +122,8 @@ export default function FamilyAssistant() {
       </div>
       <button className="calendar-submit" type="button" disabled={loading} onClick={generateMenu}><Utensils size={15}/> Générer mon menu halal</button>
     </div>
+
+    {menuDraft && <div className="menu-save-card"><strong>Ton menu est prêt</strong><p>{menuDraft.meals.length} jours et {menuDraft.shopping.length} ingrédients identifiés.</p><button className="calendar-submit" type="button" disabled={menuSaved} onClick={() => { try { const mealKey="familyflow.local.meals.v1", shopKey="familyflow.local.shopping.v1"; const oldMeals=JSON.parse(localStorage.getItem(mealKey)||"[]"); const oldShopping=JSON.parse(localStorage.getItem(shopKey)||"[]"); const makeId=() => typeof crypto!=="undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now())+Math.random(); const nextMeals=menuDraft.meals.map(m=>({id:makeId(),day:m.day,lunch:m.lunch,dinner:m.dinner})); const nextShopping=menuDraft.shopping.map(i=>({id:makeId(),name:i.name,quantity:i.quantity,bought:false})); localStorage.setItem(mealKey,JSON.stringify([...oldMeals.filter((m:{day:string})=>!nextMeals.some(n=>n.day===m.day)),...nextMeals])); localStorage.setItem(shopKey,JSON.stringify([...oldShopping,...nextShopping])); setMenuSaved(true); } catch { setError("Impossible d’enregistrer le menu sur cet appareil."); } }}>{menuSaved ? "Menu et courses ajoutés ✓" : "Ajouter le menu et les courses"}</button><p className="module-empty">Les repas seront enregistrés dans Menus de la semaine et les ingrédients dans Courses.</p></div>}
 
     <div className="agent-selector" aria-label="Choisir un agent spécialisé">{AGENTS.map(item => { const Icon=item.icon; return <button type="button" key={item.id} className={agent===item.id?"selected":""} onClick={()=>setAgent(item.id)}><Icon size={15}/>{item.label}</button>; })}</div>
 
